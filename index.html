@@ -57,7 +57,7 @@
           analyzer.connect(audioCtx.destination); // send to your speakers
 
           analyzer.fftSize = 128;
-          analyzer.smoothingTimeConstant = 0.8;
+          analyzer.smoothingTimeConstant = 0.9;
           data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
 
           //   console.log(data);
@@ -70,14 +70,28 @@
       //   ctx.fillRect(0, 0, 50, 100);
 
       function draw() {
-        // bar chart
         analyzer.getByteFrequencyData(data);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const barWidth = canvas.width / data.length;
-        // ctx.fillStyle = "purple";
+
+        // precalc -> curve
+        const curveExponent = 0.1;
+        let curvedData = [];
+        let total = 0;
+
         for (let i = 0; i < data.length; i++) {
-          const height = (data[i] * canvas.height) / 255;
-          //   const height = data[i];
+          const normalized = data[i] / 255;
+          const curved = Math.pow(normalized, curveExponent);
+
+          curvedData.push(curved);
+          total += curved;
+        }
+
+        // 3. Bar chart
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const usableLength = Math.floor(data.length * 0.6);
+        const barWidth = canvas.width / usableLength;
+
+        for (let i = 0; i < usableLength; i++) {
+          const height = curvedData[i] * canvas.height;
           ctx.fillStyle = `hsl(${(i / data.length) * 360 + 5}, 80%, 60%)`;
           ctx.fillRect(
             i * barWidth,
@@ -87,22 +101,17 @@
           );
         }
 
-        // pie chart
+        // 4. Pie chart
         pieCtx.clearRect(0, 0, pieChart.width, pieChart.height);
-
         const radius = pieChart.width / 2 - 5;
 
-        let total = 0;
-        for (let i = 0; i < data.length; i++) {
-          total += data[i];
-        }
         if (total > 0) {
           let startAngle = 0;
 
           for (let i = 0; i < data.length; i++) {
-            if (data[i] === 0) continue;
+            if (curvedData[i] === 0) continue;
 
-            const sliceAngle = (data[i] / total) * Math.PI * 2;
+            const sliceAngle = (curvedData[i] / total) * Math.PI * 2;
             const endAngle = startAngle + sliceAngle;
 
             pieCtx.beginPath();
@@ -110,8 +119,7 @@
             pieCtx.arc(centerX, centerY, radius, startAngle, endAngle);
             pieCtx.closePath();
 
-            const intensity = data[i] / 255;
-            const hue = 240 - intensity * 240;
+            const hue = 240 - curvedData[i] * 240;
             pieCtx.fillStyle = `hsl(${hue}, 85%, 55%)`;
             pieCtx.fill();
 
