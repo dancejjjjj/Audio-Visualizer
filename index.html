@@ -12,14 +12,26 @@
       <audio id="audio" controls></audio>
     </div>
 
+    <canvas id="pieChart" width="800" height="300"> </canvas>
     <canvas id="canvas" width="800" height="300"></canvas>
 
     <script>
       const file = document.getElementById("file"); // file uploader
       const audio = document.getElementById("audio"); // you play audio through this
       const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
+      const pieChart = document.getElementById("pieChart");
       const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
+
       canvas.width = window.innerWidth;
+
+      const piePercentage = 0.5;
+      const pieSize =
+        Math.min(window.innerWidth, window.innerHeight) * piePercentage;
+      pieChart.width = pieSize;
+      pieChart.height = pieSize;
+      const centerX = pieChart.width / 2;
+      const centerY = pieChart.height / 2;
+      const pieCtx = pieChart.getContext("2d");
 
       file.onchange = () => {
         // makes the function run whenever you upload a file
@@ -44,8 +56,8 @@
           source.connect(analyzer); // connect analyzer to the audio
           analyzer.connect(audioCtx.destination); // send to your speakers
 
-          analyzer.fftSize = 128; // scary fast fourier transform, the math that lets this happen
-
+          analyzer.fftSize = 128;
+          analyzer.smoothingTimeConstant = 0.8;
           data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
 
           //   console.log(data);
@@ -56,9 +68,9 @@
       };
 
       //   ctx.fillRect(0, 0, 50, 100);
+
       function draw() {
-        analyzer.fftSize = 512;
-        analyzer.smoothingTimeConstant = 0.8;
+        // bar chart
         analyzer.getByteFrequencyData(data);
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const barWidth = canvas.width / data.length;
@@ -74,6 +86,39 @@
             height,
           );
         }
+
+        // pie chart
+        pieCtx.clearRect(0, 0, pieChart.width, pieChart.height);
+
+        const radius = pieChart.width / 2 - 5;
+
+        let total = 0;
+        for (let i = 0; i < data.length; i++) {
+          total += data[i];
+        }
+        if (total > 0) {
+          let startAngle = 0;
+
+          for (let i = 0; i < data.length; i++) {
+            if (data[i] === 0) continue;
+
+            const sliceAngle = (data[i] / total) * Math.PI * 2;
+            const endAngle = startAngle + sliceAngle;
+
+            pieCtx.beginPath();
+            pieCtx.moveTo(centerX, centerY);
+            pieCtx.arc(centerX, centerY, radius, startAngle, endAngle);
+            pieCtx.closePath();
+
+            const intensity = data[i] / 255;
+            const hue = 240 - intensity * 240;
+            pieCtx.fillStyle = `hsl(${hue}, 85%, 55%)`;
+            pieCtx.fill();
+
+            startAngle = endAngle;
+          }
+        }
+
         requestAnimationFrame(draw);
       }
     </script>
