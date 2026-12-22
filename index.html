@@ -4,10 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>lil visualizer</title>
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <input type="file" id="file" accept="audio/*" />
-    <audio id="audio" controls></audio>
+    <div class="controls">
+      <input type="file" id="file" accept="audio/*" />
+      <audio id="audio" controls></audio>
+    </div>
+
     <canvas id="canvas" width="800" height="300"></canvas>
 
     <script>
@@ -15,6 +19,7 @@
       const audio = document.getElementById("audio"); // you play audio through this
       const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
       const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
+      canvas.width = window.innerWidth;
 
       file.onchange = () => {
         // makes the function run whenever you upload a file
@@ -52,11 +57,16 @@
 
       //   ctx.fillRect(0, 0, 50, 100);
       function draw() {
+        analyzer.fftSize = 512;
+        analyzer.smoothingTimeConstant = 0.8;
         analyzer.getByteFrequencyData(data);
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const barWidth = canvas.width / data.length;
+        // ctx.fillStyle = "purple";
         for (let i = 0; i < data.length; i++) {
-          const height = data[i];
+          const height = (data[i] * canvas.height) / 255;
+          //   const height = data[i];
+          ctx.fillStyle = `hsl(${(i / data.length) * 360 + 5}, 80%, 60%)`;
           ctx.fillRect(
             i * barWidth,
             canvas.height - height,
@@ -65,7 +75,6 @@
           );
         }
         requestAnimationFrame(draw);
-        s;
       }
     </script>
   </body>
