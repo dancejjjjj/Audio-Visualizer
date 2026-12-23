@@ -19,3 +19,45 @@ body {
   align-items: center;
   gap: 20px;
 }
+
+.pie-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#centerImg {
+  position: absolute;
+  width: 45%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+
+  border: 10px solid green;
+
+  animation: spin 5s linear infinite;
+}
+
+#centerImg.paused {
+  animation-play-state: paused;
+}
+
+#centerImg {
+  position: absolute;
+  width: 45%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+}

@@ -12,7 +12,10 @@
       <audio id="audio" controls></audio>
     </div>
 
-    <canvas id="pieChart" width="800" height="300"> </canvas>
+    <div class="pie-wrapper">
+      <canvas id="pieChart" width="800" height="300"></canvas>
+      <img id="centerImg" src="Untitled.png" alt="cover" class="paused" />
+    </div>
     <canvas id="canvas" width="800" height="300"></canvas>
 
     <script>
@@ -21,6 +24,7 @@
       const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
       const pieChart = document.getElementById("pieChart");
       const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
+      const centerImg = document.getElementById("centerImg");
 
       canvas.width = window.innerWidth;
 
@@ -46,6 +50,7 @@
 
       audio.onplay = () => {
         // upon playing the song
+        centerImg.classList.remove("paused");
         if (!audioCtx) {
           // make sure everything is only initialized once
           audioCtx = new AudioContext(); // if the browser-audio connection doesn't exist, create it!
@@ -63,12 +68,18 @@
           //   console.log(data);
           draw();
         }
-
         audioCtx.resume();
       };
 
-      //   ctx.fillRect(0, 0, 50, 100);
+      audio.onpause = () => {
+        centerImg.classList.add("paused");
+      };
 
+      audio.onended = () => {
+        centerImg.classList.add("paused");
+      };
+
+      //   ctx.fillRect(0, 0, 50, 100);
       function draw() {
         analyzer.getByteFrequencyData(data);
 
